@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>oracle</title>
+</head>
+<body>
+<script>
+  var params = new URLSearchParams(location.search);
+  var target = params.get("target") || "http://127.0.0.1:8000";
+  var query = params.get("q") || "";
+
+  var w = window.open(target + "/search?query=" + encodeURIComponent(query));
+
+  // Busy-wait (synchronous, blocks this document's own load event) long
+  // enough for the popup to finish navigating.
+  var deadline = Date.now() + 900;
+  while (Date.now() < deadline) { /* spin */ }
+
+  var matched = false;
+  try { matched = w.frames.length > 0; } catch (e) { matched = false; }
+  try { w.close(); } catch (e) {}
+
+  if (!matched) {
+    // Force a real navigation error (not a timeout) so the embedding
+    // automation's driver.get() throws a non-Timeout WebDriverException.
+    window.location.href = "http://xs-search-oracle-no-match.invalid/";
+  }
+  // else: let this document finish loading normally.
+</script>
+</body>
+</html>
