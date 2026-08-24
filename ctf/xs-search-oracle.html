@@ -13,7 +13,7 @@
   var w = window.open(target + "/search?query=" + encodeURIComponent(query));
 
   // Busy-wait (synchronous, blocks this document's own load event) long
-  // enough for the popup to finish navigating.
+  // enough for the popup to finish navigating before we read it.
   var deadline = Date.now() + 900;
   while (Date.now() < deadline) { /* spin */ }
 
@@ -21,12 +21,16 @@
   try { matched = w.frames.length > 0; } catch (e) { matched = false; }
   try { w.close(); } catch (e) {}
 
-  if (!matched) {
-    // Force a real navigation error (not a timeout) so the embedding
-    // automation's driver.get() throws a non-Timeout WebDriverException.
-    window.location.href = "http://xs-search-oracle-no-match.invalid/";
+  if (matched) {
+    // Block this document's own 'load' event well past the embedding
+    // automation's page-load timeout (3s), forcing a TimeoutException
+    // there. The externally-observed signal is the wall-clock duration
+    // of the request that triggered this navigation, not this page's
+    // own response text.
+    var stop = Date.now() + 6000;
+    while (Date.now() < stop) { /* spin */ }
   }
-  // else: let this document finish loading normally.
+  // else: return immediately, this document's 'load' fires right away.
 </script>
 </body>
 </html>
