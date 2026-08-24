@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>debug</title></head>
+<body>
+<pre id="out">pending...</pre>
+<script>
+  var params = new URLSearchParams(location.search);
+  var target = params.get("target") || "";
+  var query = params.get("q") || "";
+  var out = document.getElementById("out");
+
+  var w = window.open(target + "/search?query=" + encodeURIComponent(query));
+  out.textContent = "opened: " + (w ? "ok" : "BLOCKED");
+
+  setTimeout(function () {
+    var count = -1;
+    try { count = w.frames.length; } catch (e) { out.textContent += "\nerr: " + e.message; return; }
+    out.textContent += "\nframes.length=" + count;
+    try { out.textContent += "\npopup url=" + w.location.href; } catch (e) { out.textContent += "\npopup url err: " + e.message; }
+  }, 1200);
+</script>
+</body>
+</html>
